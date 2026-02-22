@@ -1,0 +1,9 @@
+name: SkillsUnleashed
+version: ${project.version}
+main: dev.zisk.skillsUnleashed.SkillsUnleashed
+api-version: '1.21'
+
+commands:
+  stats:
+    description: View Current skill levels
+    usage: /stats
