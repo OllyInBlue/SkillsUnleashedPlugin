@@ -7,3 +7,6 @@ commands:
   stats:
     description: View Current skill levels
     usage: /stats
+  skills:
+    description: Views GUI
+    usage: /skills

@@ -1,0 +1,10 @@
+# XP_setup.yml
+Mining:
+  IRON_ORE: 10.0
+  COAL_ORE: 5.0
+  DIAMOND_ORE: 45.0
+Combat:
+  ZOMBIE: 20.0
+  CREEPER: 35.0
+  CHICKEN: 5.0
+  COW: 10

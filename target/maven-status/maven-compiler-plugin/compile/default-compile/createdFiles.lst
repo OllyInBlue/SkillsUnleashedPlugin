@@ -1,4 +1,7 @@
-dev/zisk/skillsUnleashed/PlayerProfile.class
-dev/zisk/skillsUnleashed/StatsCommand.class
-dev/zisk/skillsUnleashed/SkillsUnleashed.class
-dev/zisk/skillsUnleashed/BlockBreakListener.class
+dev\zisk\skillsUnleashed\MenuListener.class
+dev\zisk\skillsUnleashed\BlockBreakListener.class
+dev\zisk\skillsUnleashed\CombatListener.class
+dev\zisk\skillsUnleashed\StatsCommand.class
+dev\zisk\skillsUnleashed\PlayerProfile.class
+dev\zisk\skillsUnleashed\SkillsUnleashed.class
+dev\zisk\skillsUnleashed\SkillsMenu.class

@@ -23,18 +23,15 @@ public class StatsCommand implements CommandExecutor {
         }
 
         UUID uuid = player.getUniqueId();
-        var profiles = plugin.getPlayerProfiles();
 
-        if(!profiles.containsKey(uuid)){
-            player.sendMessage("You havent gained any levels yet... Go mine some blocks");
+        PlayerProfile profile = plugin.getPlayerProfiles().computeIfAbsent(uuid, k -> new PlayerProfile());
+
+        if (label.equalsIgnoreCase("skills")){
+            SkillsMenu.open(player, profile);
+        }
+        else{
             return true;
         }
-
-        PlayerProfile profile = profiles.get(uuid);
-        player.sendMessage("-----STATS-----");
-        player.sendMessage("MINING LEVEL: " + profile.miningLevel);
-        player.sendMessage("MINING XP: " + profile.miningXP);
-
         return true;
     }
 }
