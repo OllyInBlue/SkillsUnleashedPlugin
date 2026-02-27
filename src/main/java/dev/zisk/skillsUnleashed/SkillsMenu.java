@@ -5,6 +5,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -16,7 +17,7 @@ public class SkillsMenu {
 
     public static void open(Player player, PlayerProfile profile) {
 
-        Inventory baseMenu = Bukkit.createInventory(null, 27, "Skills Menu");
+        Inventory baseMenu = Bukkit.createInventory(null, 36, "Skills Menu");
 
         ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
         ItemMeta fillerMeta = filler.getItemMeta();
@@ -32,9 +33,11 @@ public class SkillsMenu {
         //MINING SECTION
         ItemStack miningIcon = new ItemStack(Material.IRON_PICKAXE);
         ItemMeta miningMeta = miningIcon.getItemMeta();
+        miningMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
 
         if (miningMeta != null) {
             miningMeta.setDisplayName("MINING SKILL");
+
 
             List<String> lore = new ArrayList<>();
             lore.add("LEVEL: " + profile.miningLevel);
@@ -66,9 +69,10 @@ public class SkillsMenu {
 
             axeMeta.setLore(lore);
             axeIcon.setItemMeta(axeMeta);
+            axeMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         }
 
-        baseMenu.setItem(10, axeIcon);
+        baseMenu.setItem(11, axeIcon);
 
         player.openInventory(baseMenu);
 
@@ -87,9 +91,32 @@ public class SkillsMenu {
 
             combatMeta.setLore(lore);
             combatIcon.setItemMeta(combatMeta);
+            combatMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         }
 
-        baseMenu.setItem(16, combatIcon);
+        baseMenu.setItem(14, combatIcon);
+
+        player.openInventory(baseMenu);
+
+        // FISHING SECTION
+        ItemStack fishingIcon = new ItemStack(Material.FISHING_ROD);
+        ItemMeta fishingMeta = fishingIcon.getItemMeta();
+
+        if (fishingMeta != null) {
+            fishingMeta.setDisplayName("FISHING SKILL");
+
+            List<String> lore = new ArrayList<>();
+            lore.add("LEVEL: " + profile.fishingLevel);
+            lore.add("XP: " + profile.fishingXP + " / " + (profile.fishingLevel * 100));
+            lore.add("");
+            lore.add("Click to view details");
+
+            fishingMeta.setLore(lore);
+            fishingIcon.setItemMeta(fishingMeta);
+            fishingMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        }
+
+        baseMenu.setItem(15, fishingIcon);
 
         player.openInventory(baseMenu);
 
@@ -97,17 +124,14 @@ public class SkillsMenu {
     }
 
 
-    public static void miningLevelsMenu(Player player, PlayerProfile profile, InventoryClickEvent event) {
+    public static void miningLevelsMenu(Player player, PlayerProfile profile, InventoryClickEvent event, int page) {
 
-        Inventory levelsMenu = Bukkit.createInventory(null, 54, "Mining Levels");
-
-        if(event.getView().getTitle().equals("Mining Levels")){
-            event.setCancelled(true);
-        }
+        Inventory levelsMenu = Bukkit.createInventory(null, 54, "Mining Levels Page " + page);
 
         for (int i = 0; i < 54; i++) {
             levelsMenu.setItem(i, createItem(Material.GRAY_STAINED_GLASS_PANE, " "));
         }
+
 
         ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
         ItemMeta fillerMeta = filler.getItemMeta();
@@ -115,6 +139,36 @@ public class SkillsMenu {
             fillerMeta.setDisplayName("");
             filler.setItemMeta(fillerMeta);
         }
+
+        List<String> nextPageLore = new ArrayList<>();
+        nextPageLore.add("");
+        nextPageLore.add("GO TO NEXT PAGE");
+
+        List<String> previousPageLore = new ArrayList<>();
+        previousPageLore.add("");
+        previousPageLore.add("GO TO PREVIOUS PAGE");
+
+
+        ItemStack nextPage = new ItemStack(Material.PAPER);
+        ItemMeta nextPageMeta = nextPage.getItemMeta();
+        ItemStack previousPage = new ItemStack(Material.PAPER);
+        ItemMeta previousPageMeta = previousPage.getItemMeta();
+        if (nextPageMeta != null) {
+            nextPageMeta.setDisplayName("§aNext Page");
+            nextPageMeta.setLore(nextPageLore);
+            nextPage.setItemMeta(nextPageMeta);
+        }
+        if (previousPageMeta != null) {
+            previousPageMeta.setDisplayName("§aPrevious Page");
+            previousPageMeta.setLore(previousPageLore);
+            previousPage.setItemMeta(previousPageMeta);
+        }
+
+        levelsMenu.setItem(26, nextPage);
+        if(page > 1){
+            levelsMenu.setItem(35, previousPage);
+        }
+
         List<Integer> pathSlots = List.of(
                 // Column 0: Go DOWN
                 0, 9, 18, 27, 36, 45,
@@ -129,37 +183,32 @@ public class SkillsMenu {
                 // Short horizontal connector at the bottom (skip column 5)
                 50, 51,
                 // Column 6: Go UP
-                42, 33, 24, 15, 6,
-                // Short horizontal connector at the top (skip column 7)
-                7, 8,
-                // Column 8: Go DOWN
-                17, 26, 35, 44, 53
+                42, 33, 24, 15, 6
         );
+
+        int startLevelOffset = (page - 1) * pathSlots.size();
+
         for (int i = 0; i < pathSlots.size(); i++) {
             int slot = pathSlots.get(i);
-            int levelNumber = i + 1;
-
+            int levelRequirement = startLevelOffset + i + 1;
 
             Material glassType;
             String colorCode;
 
-            if (profile.miningLevel >= levelNumber) {
+            if (profile.miningLevel >= levelRequirement) {
                 glassType = Material.LIME_STAINED_GLASS_PANE;
                 colorCode = "§a";
-            } else {
+            }
+            else {
                 glassType = Material.BLACK_STAINED_GLASS_PANE;
                 colorCode = "§8";
             }
-            levelsMenu.setItem(slot, createItem(glassType, colorCode + "Level " + levelNumber));
+            levelsMenu.setItem(slot, createItem(glassType, colorCode + "Level " + levelRequirement));
         }
         player.openInventory(levelsMenu);
     }
 
     public static void foragingLevelsMenu(Player player, PlayerProfile profile, InventoryClickEvent event) {
-
-        if(event.getView().getTitle().equals("Foraging Levels")){
-            event.setCancelled(true);
-        }
 
         Inventory foragingLevelsMenu = Bukkit.createInventory(null, 54, "Foraging Levels");
 
@@ -167,12 +216,6 @@ public class SkillsMenu {
             foragingLevelsMenu.setItem(i, createItem(Material.GRAY_STAINED_GLASS_PANE, " "));
         }
 
-        ItemStack axeFiller = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-        ItemMeta axeFillerMeta = axeFiller.getItemMeta();
-        if (axeFillerMeta != null) {
-            axeFillerMeta.setDisplayName("");
-            axeFiller.setItemMeta(axeFillerMeta);
-        }
         List<Integer> pathSlots = List.of(
                 // Column 0: Go DOWN
                 0, 9, 18, 27, 36, 45,
@@ -193,22 +236,24 @@ public class SkillsMenu {
                 // Column 8: Go DOWN
                 17, 26, 35, 44, 53
         );
+
         for (int i = 0; i < pathSlots.size(); i++) {
             int slot = pathSlots.get(i);
-            int levelNumber = i + 1;
-
+            int levelRequirement = i + 1;
 
             Material glassType;
             String colorCode;
 
-            if (profile.foragingLevel >= levelNumber) {
+            if (profile.foragingLevel >= levelRequirement) {
                 glassType = Material.LIME_STAINED_GLASS_PANE;
                 colorCode = "§a";
-            } else {
+            }
+            else {
                 glassType = Material.BLACK_STAINED_GLASS_PANE;
                 colorCode = "§8";
-            }
-            foragingLevelsMenu.setItem(slot, createItem(glassType, colorCode + "Level " + levelNumber));
+        }
+
+            foragingLevelsMenu.setItem(slot, createItem(glassType, colorCode + "Level " + levelRequirement));
         }
         player.openInventory(foragingLevelsMenu);
     }
@@ -270,6 +315,66 @@ public class SkillsMenu {
         }
         player.openInventory(combatMenu);
     }
+
+    public static void fishingLevels(Player player, PlayerProfile profile, InventoryClickEvent event) {
+
+        Inventory fishingMenu = Bukkit.createInventory(null, 54, "Fishing Levels");
+
+        if(event.getView().getTitle().equals("Fishing Levels")){
+            event.setCancelled(true);
+        }
+
+        for (int i = 0; i < 54; i++) {
+            fishingMenu.setItem(i, createItem(Material.GRAY_STAINED_GLASS_PANE, " "));
+        }
+
+        ItemStack fishing = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
+        ItemMeta fishingMeta = fishing.getItemMeta();
+        if (fishingMeta != null) {
+            fishingMeta.setDisplayName(" ");
+            fishing.setItemMeta(fishingMeta);
+        }
+        List<Integer> pathSlots = List.of(
+                // Column 0: Go DOWN
+                0, 9, 18, 27, 36, 45,
+                // Short horizontal connector at the bottom (skip column 1)
+                46, 47,
+                // Column 2: Go UP
+                38, 29, 20, 11, 2,
+                // Short horizontal connector at the top (skip column 3)
+                3, 4,
+                // Column 4: Go DOWN
+                13, 22, 31, 40, 49,
+                // Short horizontal connector at the bottom (skip column 5)
+                50, 51,
+                // Column 6: Go UP
+                42, 33, 24, 15, 6,
+                // Short horizontal connector at the top (skip column 7)
+                7, 8,
+                // Column 8: Go DOWN
+                17, 26, 35, 44, 53
+        );
+        for (int i = 0; i < pathSlots.size(); i++) {
+            int slot = pathSlots.get(i);
+            int levelNumber = i + 1;
+
+
+            Material glassType;
+            String colorCode;
+
+            if (profile.fishingLevel >= levelNumber) {
+                glassType = Material.LIME_STAINED_GLASS_PANE;
+                colorCode = "§a";
+            } else {
+                glassType = Material.BLACK_STAINED_GLASS_PANE;
+                colorCode = "§8";
+            }
+            fishingMenu.setItem(slot, createItem(glassType, colorCode + "Level " + levelNumber));
+        }
+        player.openInventory(fishingMenu);
+    }
+
+
 
     private static ItemStack createItem(Material material, String name) {
         ItemStack item = new ItemStack(material);

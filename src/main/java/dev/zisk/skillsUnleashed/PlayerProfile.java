@@ -8,6 +8,8 @@ public class PlayerProfile {
     public double foragingXP;
     public int combatLevel;
     public double combatXP;
+    public int fishingLevel;
+    public double fishingXP;
 
     public PlayerProfile(){
         this.miningLevel = 1;
@@ -16,5 +18,8 @@ public class PlayerProfile {
         this.foragingXP = 0.0;
         this.combatLevel = 1;
         this.combatXP = 0.0;
+        this.fishingLevel = 1;
+        this.fishingXP = 0.0;
+
     }
 }

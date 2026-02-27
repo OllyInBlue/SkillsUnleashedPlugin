@@ -80,4 +80,9 @@ public final class SkillsUnleashed extends JavaPlugin {
         public FileConfiguration getXPConfig(){
         return this.xpConfig;
         }
+        public void reloadCustomConfigs() {
+        createXPConfig();
+
+
+    }
 }
